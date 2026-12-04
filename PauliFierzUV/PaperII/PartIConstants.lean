@@ -1,4 +1,9 @@
-import PauliFierzUV.Common
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Arsinh
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Paper II, Part I: the constants of Theorem A
@@ -15,12 +20,10 @@ and Theorem 3.1 (`thm:partI`) states `h ≥ 1 + 2x_K/(1+ρ_K)`. This file proves
 
 * the closed form of `L` and the two closed-form integrals of Appendix C (`app:integrals`),
   and the identities `t_K = 𝖺_K²/(m S(0))`, `q_K = 𝖭_K/(m S(0))` stated there;
-* Corollary 3.2 (`cor:partI-explicit`, = Theorem A, first part) **from** `thm:partI`:
-  for `σ = 1/2`, `2x/(1+ρ) ≥ 0.3441 α / (1 + 0.2985 √α + 0.1252 α)` for all `α ≥ 0`
-  (the numerical constants are proved in Lean, not taken from the interval computation).
-
-Theorem `thm:partI` itself (an operator inequality) is not formalized; the corollaries are of
-the form "`thm:partI` ⇒ conclusion". The asymptotic corollaries are in `PartIAsymptotics`.
+* Corollary 3.2 (`cor:partI-explicit`, = Theorem A, first part) **from** `thm:partI`
+  (in both real-valued and `ENNReal` `[1, ∞]`-valued forms):
+  for `σ = 1/2`, `2x/(1+ρ) ≥ 0.3441 α / (1 + 0.2985 √α + 0.1252 α)` for all `α ≥ 0`;
+* the rigorous numerical enclosure `0.5865 < (4/3π) √(6/π) < 0.5866` of Remark 3.4(ii).
 -/
 
 open Real Filter Topology intervalIntegral
@@ -353,5 +356,48 @@ theorem theoremA_explicit_of_partI {α hval : ℝ} (hα : 0 ≤ α)
     1 + 0.3441 * α / (1 + 0.2985 * √α + 0.1252 * α) ≤ hval := by
   unfold partIBound at hpartI
   linarith [partI_explicit_arith hα]
+
+/-- Extended-valued (`ENNReal`) form of Corollary 3.2 (`cor:partI-explicit`). -/
+theorem theoremA_explicit_of_partI_enn {α : ℝ} {hval : ENNReal} (hα : 0 ≤ α)
+    (hpartI : ENNReal.ofReal (partIBound α (1 / 2)) ≤ hval) :
+    ENNReal.ofReal (1 + 0.3441 * α / (1 + 0.2985 * √α + 0.1252 * α)) ≤ hval := by
+  have hle : 1 + 0.3441 * α / (1 + 0.2985 * √α + 0.1252 * α) ≤ partIBound α (1 / 2) := by
+    unfold partIBound
+    linarith [partI_explicit_arith hα]
+  exact (ENNReal.ofReal_le_ofReal hle).trans hpartI
+
+/-- Extended-valued (`ENNReal`) strictness: for `α > 0` and `σ > 0`,
+`1 < ENNReal.ofReal (partIBound α σ)`. -/
+lemma one_lt_partIBound_enn {α σ : ℝ} (hα : 0 < α) (hσ : 0 < σ) :
+    (1 : ENNReal) < ENNReal.ofReal (partIBound α σ) := by
+  have h1 := one_lt_partIBound hα hσ
+  rw [← ENNReal.ofReal_one]
+  exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 h1
+
+/-- Rigorous numerical enclosure for **Paper II, Remark 3.4(ii)** (`rem:partI-values`):
+`0.5865 < (4 / (3π)) √(6 / π) < 0.5866`. -/
+theorem remark_3_4_ii_const_bounds :
+    (0.5865 : ℝ) < 4 / (3 * π) * √(6 / π) ∧ 4 / (3 * π) * √(6 / π) < 0.5866 := by
+  have hpi_gt : (3.141592 : ℝ) < π := Real.pi_gt_d6
+  have hpi_lt : π < (3.141593 : ℝ) := Real.pi_lt_d6
+  have hpi0 : 0 < π := Real.pi_pos
+  have hsq : (4 / (3 * π) * √(6 / π)) ^ 2 = 32 / (3 * π ^ 3) := by
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    field_simp [hpi0.ne']
+    ring
+  have hpos : 0 < 4 / (3 * π) * √(6 / π) := by positivity
+  have hpi3_lo : (3.141592 : ℝ) ^ 3 < π ^ 3 := pow_lt_pow_left₀ hpi_gt (by norm_num) (by norm_num)
+  have hpi3_hi : π ^ 3 < (3.141593 : ℝ) ^ 3 := pow_lt_pow_left₀ hpi_lt hpi0.le (by norm_num)
+  constructor
+  · have hlt : (0.5865 : ℝ) ^ 2 < 32 / (3 * π ^ 3) := by
+      rw [lt_div_iff₀ (by positivity)]
+      nlinarith
+    rw [← hsq] at hlt
+    nlinarith
+  · have hgt : 32 / (3 * π ^ 3) < (0.5866 : ℝ) ^ 2 := by
+      rw [div_lt_iff₀ (by positivity)]
+      nlinarith
+    rw [← hsq] at hgt
+    nlinarith
 
 end PauliFierzUV.PaperII

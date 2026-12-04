@@ -133,6 +133,102 @@ open Lean Elab Command
 #print axioms PauliFierzUV.PaperII.tendsto_ratio_of_curvatureBound
 #print axioms PauliFierzUV.PaperII.iota_pos_of_curvatureBound
 
+-- Public model definitions and operator / spectral properties (Statements/Model.lean)
+#print axioms PauliFierzUV.Statements.sum_norm_sq_couplingVec_sharpCutoffData
+#print axioms PauliFierzUV.Statements.infSpectrum_pfFullHamiltonian_eq_formInf
+#print axioms PauliFierzUV.Statements.infSpectrum_pfFullHamiltonian_mem_realSpectrum
+#print axioms PauliFierzUV.Statements.infSpectrum_pfFiberHamiltonian_eq_formInf
+#print axioms PauliFierzUV.Statements.infSpectrum_pfFiberHamiltonian_mem_realSpectrum
+#print axioms PauliFierzUV.Statements.pfFullForm_closure_eval_eq_add
+#print axioms PauliFierzUV.Statements.pfFullHamiltonian_domain_eq
+#print axioms PauliFierzUV.Statements.pfFullHamiltonian_hasCore
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_domain_eq
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_hasCore_ballCore
+#print axioms PauliFierzUV.Statements.pfFullHamiltonianII_fiber_decomposition
+#print axioms PauliFierzUV.Statements.infSpectrum_pfFullHamiltonianII_eq_essInf_fiber
+#print axioms PauliFierzUV.Statements.pfFullHamiltonian_charge_sign
+#print axioms PauliFierzUV.Statements.pfFullHamiltonianII_eq_pfFullHamiltonian_neg
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_charge_sign
+#print axioms PauliFierzUV.Statements.pfFullHamiltonian_polEquiv
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_polEquiv
+#print axioms PauliFierzUV.Statements.pfFullHamiltonian_rotUnitary
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_rotUnitary
+#print axioms PauliFierzUV.Statements.pfFullHamiltonian_scaling
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_scaling
+#print axioms PauliFierzUV.Statements.E0_full_nonneg
+#print axioms PauliFierzUV.Statements.E0_full_pol_eq
+#print axioms PauliFierzUV.Statements.E0_pol_eq
+#print axioms PauliFierzUV.Statements.E0_full_charge_sign
+#print axioms PauliFierzUV.Statements.E0_full_eq_E0
+#print axioms PauliFierzUV.Statements.E0_full_scaling
+#print axioms PauliFierzUV.Statements.E_LL_full_scaling
+#print axioms PauliFierzUV.Statements.E_LL_full_charge_sign
+#print axioms PauliFierzUV.Statements.E0_full_le_E_LL_full
+#print axioms PauliFierzUV.Statements.E0_le_E_LL
+#print axioms PauliFierzUV.Statements.fiberGroundEnergy_nonneg
+#print axioms PauliFierzUV.Statements.fiberGroundEnergy_pol_eq
+#print axioms PauliFierzUV.Statements.fiberGroundEnergy_charge_sign
+#print axioms PauliFierzUV.Statements.fiberGroundEnergy_rot
+#print axioms PauliFierzUV.Statements.fiberGroundEnergy_scaling
+#print axioms PauliFierzUV.Statements.continuous_fiberGroundEnergy
+#print axioms PauliFierzUV.Statements.h_ls_scaling
+#print axioms PauliFierzUV.Statements.h_ls_charge_sign
+#print axioms PauliFierzUV.Statements.h_ls_pol_eq
+#print axioms PauliFierzUV.Statements.h_ls_eq_h_ratio
+#print axioms PauliFierzUV.Statements.m_eff_eq
+#print axioms PauliFierzUV.Statements.h_ratio_eq_comp
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_eq_partI
+#print axioms PauliFierzUV.Statements.fiberGroundEnergy_eq_partI
+#print axioms PauliFierzUV.Statements.fiberGroundEnergy_diamagnetic
+#print axioms PauliFierzUV.Statements.E0_full_eq_fiberGroundEnergy_zero
+
+-- Public Paper I main theorems (Statements/PaperI.lean)
+#print axioms PauliFierzUV.Statements.paperI_theorem_1_1_a
+#print axioms PauliFierzUV.Statements.paperI_theorem_1_1_a_pol
+#print axioms PauliFierzUV.Statements.paperI_theorem_1_1_b
+#print axioms PauliFierzUV.Statements.paperI_theorem_1_1_b_pol
+#print axioms PauliFierzUV.Statements.paperI_working_to_physical_E0
+#print axioms PauliFierzUV.Statements.paperI_working_to_physical_ELL
+#print axioms PauliFierzUV.Statements.paperI_corollary_1_2
+#print axioms PauliFierzUV.Statements.paperI_corollary_1_2_i
+#print axioms PauliFierzUV.Statements.paperI_corollary_1_2_ii
+#print axioms PauliFierzUV.Statements.paperI_corollary_1_2_iii
+#print axioms PauliFierzUV.Statements.paperI_corollary_8_4
+
+-- Public Paper II main theorems (Statements/PaperII.lean)
+#print axioms PauliFierzUV.Statements.paperII_lemma_1_1_i
+#print axioms PauliFierzUV.Statements.paperII_lemma_1_1_ii
+#print axioms PauliFierzUV.Statements.paperII_lemma_1_1_equiv
+#print axioms PauliFierzUV.Statements.paperII_theorem_3_1
+#print axioms PauliFierzUV.Statements.paperII_theorem_3_1_strict
+#print axioms PauliFierzUV.Statements.paperII_one_le_h_ls
+#print axioms PauliFierzUV.Statements.paperII_one_le_h_ratio
+#print axioms PauliFierzUV.Statements.paperII_corollary_3_2
+#print axioms PauliFierzUV.Statements.paperII_corollary_3_3
+#print axioms PauliFierzUV.Statements.paperII_theorem_A
+#print axioms PauliFierzUV.Statements.paperII_remark_3_4_ii
+#print axioms PauliFierzUV.Statements.paperII_remark_3_4_ii_enclosure
+#print axioms PauliFierzUV.Statements.paperII_theorem_B
+#print axioms PauliFierzUV.Statements.paperII_comp_to_physical
+#print axioms PauliFierzUV.Statements.paperII_corollary_C
+
+-- Public non-vacuity and nontriviality witnesses (Statements/Witnesses.lean)
+#print axioms PauliFierzUV.Statements.fock_nontrivial
+#print axioms PauliFierzUV.Statements.F1_and_c_alpha_pos_and_finite
+#print axioms PauliFierzUV.Statements.pfFiberForm_eval_vacuum_zero
+#print axioms PauliFierzUV.Statements.pfFiberHamiltonian_nonzero_and_finite
+#print axioms PauliFierzUV.Statements.pfFullHamiltonian_nonzero_and_finite
+#print axioms PauliFierzUV.Statements.witness_paperI_1_1_a
+#print axioms PauliFierzUV.Statements.witness_paperI_1_1_b
+#print axioms PauliFierzUV.Statements.witness_paperI_1_2
+#print axioms PauliFierzUV.Statements.witness_paperI_8_4
+#print axioms PauliFierzUV.Statements.witness_paperII_1_1_i
+#print axioms PauliFierzUV.Statements.witness_paperII_1_1_ii
+#print axioms PauliFierzUV.Statements.witness_paperII_3_1
+#print axioms PauliFierzUV.Statements.witness_paperII_A_and_3_4_ii
+#print axioms PauliFierzUV.Statements.witness_paperII_B
+#print axioms PauliFierzUV.Statements.witness_paperII_C
+
 -- Fail unless every declaration under `PauliFierzUV` uses only the three standard axioms.
 #eval show CommandElabM Unit from do
   let env ← getEnv

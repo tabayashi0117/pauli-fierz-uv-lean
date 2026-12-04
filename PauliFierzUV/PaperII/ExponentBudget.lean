@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Paper II, Remark 10.4 (`rem:budget`, exponent budget for the bad events)

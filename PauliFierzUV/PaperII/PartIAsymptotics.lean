@@ -1,19 +1,23 @@
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Topology.Instances.EReal.Lemmas
+import Mathlib.Order.LiminfLimsup
 import PauliFierzUV.PaperII.PartIConstants
 
 /-!
-# Paper II, Part I: the two asymptotic consequences of Theorem `thm:partI`
+# Paper II, Part I: the asymptotic consequences of Theorem `thm:partI`
 
-Paper II is arXiv:2610.34125. Both results below are derived **from** Theorem `thm:partI`,
-which is taken as a hypothesis (`h ≥ 1 + 2x_K/(1+ρ_K)` for the admissible bands `0 < K ≤ Λ`,
-i.e. `0 < σ ≤ λ/2` with `σ = K/(2m)` and `λ = Λ/m`).
+Paper II is arXiv:2610.34125. The results below are derived **from** Theorem `thm:partI`
+(`h ≥ 1 + 2x_K/(1+ρ_K)` for admissible bands `0 < K ≤ Λ`, i.e. `0 < σ ≤ λ/2` with
+`σ = K/(2m)` and `λ = Λ/m`), in both real-valued (`EReal` `liminf`) and `[1, ∞]`-valued
+(`ENNReal` `liminf`) forms:
 
 * Corollary 3.3 (`cor:partI-first-order`): `liminf_{α→0} (h-1)/α ≥ (8/3π) log(1 + λ/2)`
   (take `K = Λ`, i.e. `σ = λ/2`).
+* Remark 3.4 (`rem:partI-values`) (i): `2 x_Λ / λ → (4α/3π)` as `λ → 0⁺`.
 * Remark 3.4 (`rem:partI-values`) (ii): `liminf_{α→∞} h/√α ≥ (4/3π) √(6/π)`
-  (take `σ = √(6/(πα))`). This file also proves the elementary inequalities used there:
-  `log(1+σ) ≥ σ - σ²/2`, `L(σ) ≤ (2/3) σ^(3/2)`, `t_K ≤ 1/(2-σ)` and `q_K ≤ 2σ`.
-
-The `liminf`s are in `EReal`, and `h` is any real function of `α` satisfying the hypothesis.
+  (take `σ = √(6/(πα))`).
 -/
 
 open Real Filter Topology intervalIntegral
@@ -160,13 +164,94 @@ theorem partI_first_order {σ : ℝ} (hσ : 0 < σ) {H : ℝ → ℝ}
     nlinarith
   linarith
 
+private lemma le_liminf_ereal_of_forall_local {ι : Type*} {f : Filter ι} {u : ι → ℝ} {A : ℝ}
+    (h : ∀ c : ℝ, c < A → ∀ᶠ x in f, c ≤ u x) :
+    (A : EReal) ≤ liminf (fun x => (u x : EReal)) f := by
+  by_contra hlt'
+  have hlt := not_le.1 hlt'
+  obtain ⟨y, hy1, hy2⟩ := EReal.exists_between_coe_real hlt
+  have hyA : y < A := by exact_mod_cast hy2
+  have hev : ∀ᶠ x in f, (y : EReal) ≤ (u x : EReal) :=
+    (h y hyA).mono fun x hx => by exact_mod_cast hx
+  have := le_liminf_of_le (f := f) (u := fun x => (u x : EReal)) (by isBoundedDefault) hev
+  exact absurd hy1 (not_lt.2 this)
+
+/-- `ENNReal.ofReal A ≤ liminf u f` whenever every `c < A` satisfies `ENNReal.ofReal c ≤ u x`
+eventually along `f`. -/
+lemma le_liminf_ennreal_of_forall {ι : Type*} {f : Filter ι} {u : ι → ENNReal} {A : ℝ}
+    (h : ∀ c : ℝ, c < A → ∀ᶠ x in f, ENNReal.ofReal c ≤ u x) :
+    ENNReal.ofReal A ≤ liminf u f := by
+  by_contra hlt'
+  have hlt : liminf u f < ENNReal.ofReal A := not_le.1 hlt'
+  have hne_top : liminf u f ≠ ⊤ := (hlt.trans_le le_top).ne
+  have hA_pos : 0 < A := by
+    by_contra hle
+    have : ENNReal.ofReal A = 0 := ENNReal.ofReal_eq_zero.2 (not_lt.1 hle)
+    rw [this] at hlt
+    exact not_lt_zero hlt
+  have hreal_lt : (liminf u f).toReal < A := by
+    rwa [← ENNReal.ofReal_toReal hne_top, ENNReal.ofReal_lt_ofReal_iff hA_pos] at hlt
+  set y : ℝ := ((liminf u f).toReal + A) / 2 with hy_def
+  have hy1 : (liminf u f).toReal < y := by rw [hy_def]; linarith
+  have hy2 : y < A := by rw [hy_def]; linarith
+  have hy_pos : 0 < y := lt_of_le_of_lt ENNReal.toReal_nonneg hy1
+  have hlt_y : liminf u f < ENNReal.ofReal y := by
+    rw [← ENNReal.ofReal_toReal hne_top]
+    exact (ENNReal.ofReal_lt_ofReal_iff hy_pos).2 hy1
+  have hle_y : ENNReal.ofReal y ≤ liminf u f :=
+    le_liminf_of_le (by isBoundedDefault) (h y hy2)
+  exact not_lt_of_ge hle_y hlt_y
+
 /-- `cor:partI-first-order` in `liminf` form:
 `liminf_{α→0⁺} (h(α)-1)/α ≥ (8/3π) log(1+σ)`, with `σ = λ/2`. -/
 theorem partI_first_order_liminf {σ : ℝ} (hσ : 0 < σ) {H : ℝ → ℝ}
     (hH : ∀ α, 0 < α → partIBound α σ ≤ H α) :
     ((8 / (3 * π) * log (1 + σ) : ℝ) : EReal)
       ≤ liminf (fun α => (((H α - 1) / α : ℝ) : EReal)) (𝓝[>] 0) :=
-  le_liminf_ereal_of_forall (partI_first_order hσ hH)
+  le_liminf_ereal_of_forall_local (partI_first_order hσ hH)
+
+/-- **Corollary 3.3** (`cor:partI-first-order`) in extended-valued `ENNReal` `liminf` form:
+`ENNReal.ofReal ((8 / (3π)) log (1 + σ)) ≤ liminf_{α→0⁺} (H α - 1) / ENNReal.ofReal α`. -/
+theorem partI_first_order_liminf_enn {σ : ℝ} (hσ : 0 < σ) {H : ℝ → ENNReal}
+    (hH : ∀ α : ℝ, 0 < α → ENNReal.ofReal (partIBound α σ) ≤ H α) :
+    ENNReal.ofReal (8 / (3 * π) * log (1 + σ))
+      ≤ liminf (fun α : ℝ => (H α - 1) / ENNReal.ofReal α) (𝓝[>] 0) := by
+  refine le_liminf_ennreal_of_forall fun c hc => ?_
+  have hev := partI_first_order hσ (H := fun α => partIBound α σ) (fun _ _ => le_rfl) c hc
+  filter_upwards [hev, self_mem_nhdsWithin] with α hα hαpos
+  have hα0 : 0 < α := hαpos
+  have hsub : ENNReal.ofReal (partIBound α σ - 1) ≤ H α - 1 := by
+    have h1 := tsub_le_tsub_right (hH α hα0) 1
+    have hrew : ENNReal.ofReal (partIBound α σ - 1) = ENNReal.ofReal (partIBound α σ) - 1 := by
+      rw [ENNReal.ofReal_sub _ zero_le_one, ENNReal.ofReal_one]
+    rwa [hrew]
+  calc ENNReal.ofReal c
+      ≤ ENNReal.ofReal ((partIBound α σ - 1) / α) := ENNReal.ofReal_le_ofReal hα
+    _ = ENNReal.ofReal (partIBound α σ - 1) / ENNReal.ofReal α := ENNReal.ofReal_div_of_pos hα0
+    _ ≤ (H α - 1) / ENNReal.ofReal α := ENNReal.div_le_div_right hsub _
+
+/-- **Remark 3.4(i)** (`rem:partI-values`): as `λ → 0⁺` with `K = Λ` (`σ = λ/2`),
+`2 x_Λ / λ → 4 α / (3 π)`. -/
+theorem partI_small_lambda_asymp (α : ℝ) :
+    Tendsto (fun lam : ℝ => 2 * xK α (lam / 2) / lam) (𝓝[>] 0) (𝓝 (4 * α / (3 * π))) := by
+  have hd : HasDerivAt (fun lam : ℝ => log (1 + lam / 2)) (1 / 2) 0 := by
+    have h1 : HasDerivAt (fun lam : ℝ => 1 + lam / 2) (1 / 2) 0 := by
+      simpa using ((hasDerivAt_id' (0 : ℝ)).div_const 2).const_add (1 : ℝ)
+    have h2 := h1.log (by norm_num : (1 : ℝ) + 0 / 2 ≠ 0)
+    simpa using h2
+  have hslope : Tendsto (fun lam : ℝ => log (1 + lam / 2) / lam) (𝓝[>] 0) (𝓝 (1 / 2)) := by
+    have hs := (hasDerivAt_iff_tendsto_slope.1 hd).mono_left
+      (nhdsWithin_mono 0 fun x (hx : 0 < x) => hx.ne')
+    refine hs.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with lam _
+    simp [slope_def_field, Real.log_one]
+  have hmul := hslope.const_mul (8 * α / (3 * π))
+  have hlim : 8 * α / (3 * π) * (1 / 2) = 4 * α / (3 * π) := by ring
+  rw [hlim] at hmul
+  refine hmul.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with lam _
+  unfold xK
+  ring
 
 /-! ### Remark `rem:partI-values` (ii) -/
 
@@ -280,6 +365,42 @@ theorem partI_large_coupling_liminf {lam : ℝ} (hlam : 0 < lam) {H : ℝ → �
     (hH : ∀ α, 0 < α → ∀ σ, 0 < σ → σ ≤ lam / 2 → partIBound α σ ≤ H α) :
     ((4 / (3 * π) * √(6 / π) : ℝ) : EReal)
       ≤ liminf (fun α => ((H α / √α : ℝ) : EReal)) atTop :=
-  le_liminf_ereal_of_forall (partI_large_coupling hlam hH)
+  le_liminf_ereal_of_forall_local (partI_large_coupling hlam hH)
+
+/-- **Remark 3.4(ii)** (`rem:partI-values`) in extended-valued `ENNReal` `liminf` form:
+`ENNReal.ofReal ((4/(3π)) √(6/π)) ≤ liminf_{α→∞} H α / ENNReal.ofReal (√α)`. -/
+theorem partI_large_coupling_liminf_enn {lam : ℝ} (hlam : 0 < lam) {H : ℝ → ENNReal}
+    (hH : ∀ α : ℝ, 0 < α → ∀ σ : ℝ, 0 < σ → σ ≤ lam / 2 →
+      ENNReal.ofReal (partIBound α σ) ≤ H α) :
+    ENNReal.ofReal (4 / (3 * π) * √(6 / π))
+      ≤ liminf (fun α : ℝ => H α / ENNReal.ofReal (√α)) atTop := by
+  refine le_liminf_ennreal_of_forall fun c hc => ?_
+  have hev := partI_large_coupling hlam (H := fun α =>
+      if H α = ⊤ then 1 + 2 * xK α (lam / 2) else (H α).toReal)
+    (fun α hα σ hσ hslam => ?_) c hc
+  · filter_upwards [hev, eventually_gt_atTop (0 : ℝ)] with α hα hαpos
+    by_cases htop : H α = ⊤
+    · rw [htop, ENNReal.top_div_of_ne_top ENNReal.ofReal_ne_top]
+      exact le_top
+    · simp only [htop, ↓reduceIte] at hα
+      have hsqpos : 0 < √α := Real.sqrt_pos.2 hαpos
+      calc ENNReal.ofReal c
+          ≤ ENNReal.ofReal ((H α).toReal / √α) := ENNReal.ofReal_le_ofReal hα
+        _ = ENNReal.ofReal (H α).toReal / ENNReal.ofReal (√α) := ENNReal.ofReal_div_of_pos hsqpos
+        _ = H α / ENNReal.ofReal (√α) := by rw [ENNReal.ofReal_toReal htop]
+  · split_ifs with htop
+    · have hx : xK α σ ≤ xK α (lam / 2) := by
+        unfold xK
+        have hlog : log (1 + σ) ≤ log (1 + lam / 2) := Real.log_le_log (by linarith) (by linarith)
+        have hpref : 0 ≤ 4 * α / (3 * π) := by positivity
+        exact mul_le_mul_of_nonneg_left hlog hpref
+      have hρ : 0 ≤ ρK α σ := ρK_nonneg hα.le hσ
+      unfold partIBound
+      have h1 : 2 * xK α σ / (1 + ρK α σ) ≤ 2 * xK α σ :=
+        div_le_self (by unfold xK; have := Real.log_pos (by linarith : 1 < 1 + σ); positivity)
+          (by linarith)
+      linarith
+    · exact (ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg).1
+        (by rw [ENNReal.ofReal_toReal htop]; exact hH α hα σ hσ hslam)
 
 end PauliFierzUV.PaperII
